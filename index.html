@@ -57,17 +57,12 @@
 
   main { padding: 84px 40px 80px; }
 
-  /* LAPISAN PENUTUP TEKS di belakang header.
-     Urutan lapisan (dari bawah): teks -> lapisan putih ini -> foto -> menu header.
-     Jadi saat halaman digulir, TEKS yang naik ke area header tersembunyi (tidak menabrak menu),
-     sedangkan FOTO tetap terlihat tembus di belakang menu. Tidak dipakai di beranda. */
-  .band {
-    position: fixed; top: 0; left: 0; right: 0; height: 100px; z-index: 1;
-    background: linear-gradient(var(--bg) 0, var(--bg) 70%, transparent 100%);
-    pointer-events: none;
+
+  /* DESKTOP: teks utama diberi margin kiri supaya tidak menabrak logo "bila" yang vertikal.
+     Foto tetap mulai dari tepi kiri (boleh lewat di bawah logo). Ubah angka 60px untuk jarak lebih lega/sempit. */
+  @media (min-width: 801px) {
+    .page { margin-left: 60px; }
   }
-  body[data-view="home"] .band { display: none; }
-  .grid .thumb { position: relative; z-index: 2; }
   .view { display: none; }
   .view.show { display: block; }
 
@@ -193,7 +188,6 @@
     nav.open { display: flex; }
     nav a { top: 0 !important; font-size: 20px; }
     main { padding: 60px 0 60px; }
-    .band { height: 76px; }
     .stage { height: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 0; }
     .win, .pic { position: relative; left: auto; top: auto; width: 100%; }
     .grid { grid-template-columns: repeat(2, 1fr); row-gap: 44px; }
@@ -203,8 +197,7 @@
   }
 </style>
 </head>
-<body data-view="home">
-<div class="band" aria-hidden="true"></div>
+<body>
 
 <header id="header">
   <a class="brand" data-view="home" aria-label="home">bila</a>
@@ -473,7 +466,6 @@
     document.querySelectorAll(".view").forEach((s) => s.classList.toggle("show", s.id === v));
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === v));
     $("#nav").classList.remove("open");
-    document.body.dataset.view = v;
     history.replaceState(null, "", "#" + v);
     window.scrollTo(0, 0);
   }
