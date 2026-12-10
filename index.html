@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>your—name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ============ 1. PENGATURAN DESAIN (ubah di sini dulu) ============ */
+  :root {
+    --bg: #ffffff;        /* warna latar */
+    --ink: #1a1a1a;       /* hitam lembut untuk semua teks */
+    --muted: #8a8a8a;     /* teks sekunder */
+    --serif: "EB Garamond", "Times New Roman", serif;
+    --win-serif: "Times New Roman", Times, serif;   /* font di dalam jendela */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.35;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  button { font: inherit; color: inherit; }
+
+  /* ============ 2. HEADER ============ */
+  header {
+    position: sticky; top: 0; z-index: 1000;
+    background: var(--bg);
+    height: 84px; padding: 0 40px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
+  }
+  .dash { width: 58px; height: 3px; background: var(--ink); margin-top: 44px; }
+  nav { display: flex; gap: 48px; padding-top: 18px; }
+  nav a { position: relative; }
+  nav a:nth-child(1) { top: 0; }
+  nav a:nth-child(2) { top: 14px; }
+  nav a:nth-child(3) { top: 6px; }
+  nav a:nth-child(4) { top: 12px; }
+  nav a:hover, nav a.active { text-decoration: underline; text-underline-offset: 4px; }
+  .right { justify-self: end; padding-top: 28px; }
+  .burger, .brand-m { display: none; }
+
+  main { padding: 0 40px 80px; }
+  .view { display: none; }
+  .view.show { display: block; }
+
+  /* ============ 3. BERANDA: COLLAGE JENDELA ============ */
+  .stage { position: relative; height: 780px; }
+
+  .win {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    background: #fff; border: 1px solid #9c9c9c;
+    box-shadow: 0 6px 24px rgba(0,0,0,.16);
+  }
+  .titlebar {
+    height: 22px; padding: 0 8px; display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(#efefef, #d2d2d2);
+    border-bottom: 1px solid #a5a5a5;
+    font: 11px Helvetica, Arial, sans-serif; color: #555;
+    cursor: grab; user-select: none; touch-action: none;
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; border: 0; padding: 0; display: inline-block; }
+  .dot.r { background: #ff5f57; cursor: pointer; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+  .titlebar .t { margin-left: 6px; }
+  .win .content { padding: 14px; font-family: var(--win-serif); font-size: 18px; line-height: 1.22; }
+
+  .pic {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    aspect-ratio: var(--r, 4 / 3); background: var(--c, #dcdcdc);
+    overflow: hidden; cursor: grab; user-select: none; touch-action: none;
+  }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+  .vid { position: relative; aspect-ratio: 16 / 10; background: var(--c, #d2d2d2); }
+  .vid img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .vid video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--c, #d2d2d2); cursor: pointer; }
+  /* gaya subtitle ala YouTube: teks putih di kotak hitam semi-transparan.
+     Kotak lebih gelap/terang: ubah angka terakhir di rgba (0.75). Ukuran teks: ubah 15px. */
+  .vid video::cue { color: #fff; background: rgba(8, 8, 8, .75); font: 15px/1.3 Roboto, Helvetica, Arial, sans-serif; text-shadow: none; }
+  .vid .play {
+    position: absolute; right: 10%; bottom: 30%;
+    font: 11px Helvetica, Arial, sans-serif; letter-spacing: .12em; color: #fff; mix-blend-mode: difference;
+    background: none; border: 0; padding: 8px 10px; cursor: pointer; transition: opacity .2s;
+  }
+  .vid.playing .play { opacity: 0; }
+  .vid.playing:hover .play { opacity: 1; }
+  .vid .vmsg { position: absolute; left: 12px; right: 12px; bottom: 8%; text-align: center; font: 12px Helvetica, Arial, sans-serif; color: var(--ink); pointer-events: none; }
+
+  .clock { padding: 10px 10px 6px; }
+  .clock svg { width: 100%; display: block; }
+  .clock .lbl { display: flex; justify-content: space-between; font: 9px Helvetica, Arial, sans-serif; color: #555; margin-top: 4px; }
+
+  /* ============ 4. DIARY: GRID ============ */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 64px; padding-top: 24px; }
+  .card { cursor: pointer; text-align: center; }
+  .thumb { aspect-ratio: 4 / 3; background: var(--c, #dcdcdc); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card:hover .thumb { filter: brightness(.96) saturate(1.2); }
+  .cap { margin-top: 16px; font-size: 18px; }
+
+  /* ============ 5. ABOUT & ELSEWHERE ============ */
+  .page { max-width: 760px; padding-top: 40px; }
+  .big { font-size: 28px; font-weight: 500; letter-spacing: .015em; line-height: 1.22; margin-bottom: 40px; }
+  .list { font-size: 18px; }
+  .list div { display: grid; grid-template-columns: 150px 1fr; padding: 3px 0; }
+  .list .k { color: var(--muted); }
+  .list a { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---- formulir pertanyaan anonim ---- */
+  .ask-note { margin-bottom: 24px; max-width: 520px; }
+  .ask textarea {
+    display: block; width: 100%; max-width: 520px; min-height: 150px; resize: vertical;
+    font: 18px/1.3 var(--win-serif); color: var(--ink);
+    background: #fff; border: 1px solid var(--ink); padding: 12px; margin-bottom: 14px;
+  }
+  .ask textarea::placeholder { color: var(--muted); }
+  .ask textarea:focus { outline: none; box-shadow: 0 0 0 3px #e6e6e6; }
+  .ask button {
+    font: inherit; background: none; border: 1px solid var(--ink);
+    padding: 3px 22px; cursor: pointer;
+  }
+  .ask button:hover { background: var(--ink); color: #fff; }
+  .ask .status { margin-top: 14px; color: var(--muted); font-style: italic; }
+  .ask .hp { display: none; }
+  .ask input[type="text"] {
+    display: block; width: 100%; max-width: 520px;
+    font: 18px/1.3 var(--win-serif); color: var(--ink);
+    background: #fff; border: 1px solid var(--ink); padding: 8px 12px; margin-bottom: 14px;
+  }
+  .ask input[type="text"]::placeholder { color: var(--muted); }
+  .ask input[type="text"]:focus { outline: none; box-shadow: 0 0 0 3px #e6e6e6; }
+
+  /* ---- arsip tanya-jawab ---- */
+  .qa { margin-top: 56px; max-width: 620px; }
+  .qa h3 { font-weight: 400; font-size: 18px; color: var(--muted); margin-bottom: 8px; }
+  .qa-item { padding: 18px 0 8px; border-top: 1px solid #ddd; }
+  .qa-item .who { color: var(--muted); font-style: italic; font-size: 16px; }
+  .qa-item .q { font-family: var(--win-serif); font-size: 21px; line-height: 1.25; margin: 4px 0 12px; }
+  .qa-item .a { padding-left: 14px; border-left: 2px solid var(--ink); }
+  .qa-item .a p { margin-bottom: 10px; }
+
+  /* ============ 6. JENDELA SAAT ENTRI DIKLIK ============ */
+  .win.float { position: fixed; width: 380px; max-height: 80vh; overflow: auto; }
+  .win.float .titlebar { position: sticky; top: 0; z-index: 2; }
+  .entry .m { background: var(--c, #dcdcdc); aspect-ratio: 4 / 3; margin-bottom: 12px; overflow: hidden; }
+  .entry .m img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .entry .meta { color: var(--muted); font-style: italic; margin-bottom: 8px; }
+  .entry p { margin-bottom: 10px; }
+
+  /* ============ 7. HP / LAYAR KECIL ============ */
+  @media (max-width: 800px) {
+    body { font-size: 17px; }
+    header { height: 60px; padding: 0 20px; align-items: center; }
+    .dash, .right { display: none; }
+    .burger { display: grid; gap: 7px; background: none; border: 0; padding: 8px 0; width: 38px; }
+    .burger i { display: block; height: 3px; background: var(--ink); }
+    .brand-m { display: block; justify-self: center; font-size: 20px; }
+    header::after { content: "(" attr(data-count) ")"; justify-self: end; }
+    nav {
+      display: none; position: absolute; top: 60px; left: 0; right: 0;
+      background: #fff; flex-direction: column; gap: 6px; padding: 12px 20px 20px;
+      border-bottom: 1px solid #eee;
+    }
+    nav.open { display: flex; }
+    nav a { top: 0 !important; font-size: 20px; }
+    main { padding: 0 0 60px; }
+    .stage { height: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 0; }
+    .win, .pic { position: relative; left: auto; top: auto; width: 100%; }
+    .grid { grid-template-columns: repeat(2, 1fr); row-gap: 44px; }
+    .page { padding: 24px 20px; }
+    .big { font-size: 23px; }
+    .win.float { left: 4vw !important; top: 76px !important; width: 92vw; }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <a class="dash" data-view="home" aria-label="home"></a>
+  <button class="burger" id="burger" aria-label="menu"><i></i><i></i></button>
+  <a class="brand-m" data-view="home">your—name</a>
+  <nav id="nav">
+    <a data-view="diary">diary</a>
+    <a data-view="ask">ask</a>
+    <a data-view="about">about</a>
+    <a data-view="elsewhere">elsewhere</a>
+  </nav>
+  <div class="right"><a data-view="diary">archive (<span id="count"></span>)</a></div>
+</header>
+
+<main>
+
+  <!-- ================= HOME: collage jendela (bisa digeser) ================= -->
+  <section id="home" class="view show">
+    <div class="stage" id="stage">
+
+      <!-- jendela catatan -->
+      <div class="win drag" style="--x:4%; --y:30px; --w:250px">
+        <div class="titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">hello.txt</span></div>
+        <div class="content">
+          [your name] is my name<br>
+          and the name of this space,<br>
+          which is about design<br>
+          and the small things<br>
+          I collect<br>
+          in everyday life.
+        </div>
+      </div>
+
+      <!-- jendela video / foto utama -->
+      <div class="win drag" style="--x:31%; --y:60px; --w:38%">
+        <div class="titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">process.mov</span></div>
+        <div class="vid" id="vid" style="--c:#cfcfcf">
+          <!-- VIDEO: taruh file video (format mp4) di folder "video". Kalau nama filenya beda, ganti di src di bawah.
+               Mau pakai gambar sampul? Tambahkan: poster="video/cover.jpg" -->
+          <video id="player" playsinline preload="metadata" src="video/process.mp4">
+            <!-- SUBTITLE: file .vtt di folder "video". Bahasa lain? Salin baris track ini, ganti srclang, label, dan src. -->
+            <track kind="subtitles" srclang="en" label="English" src="video/process.vtt" default>
+          </video>
+          <button class="play" id="playBtn" type="button">PLAY</button>
+          <span class="vmsg" id="vmsg"></span>
+        </div>
+      </div>
+
+      <!-- jam analog (waktu Jakarta) -->
+      <div class="win drag clock" style="--x:81%; --y:10px; --w:150px">
+        <svg viewBox="0 0 100 100" id="clock" aria-label="clock">
+          <g id="ticks"></g>
+          <line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#1a1a1a" stroke-width="2.4" stroke-linecap="round"/>
+          <line id="mm" x1="50" y1="50" x2="50" y2="14" stroke="#1a1a1a" stroke-width="1.6" stroke-linecap="round"/>
+          <line id="ss" x1="50" y1="56" x2="50" y2="12" stroke="#1a1a1a" stroke-width=".7"/>
+        </svg>
+        <div class="lbl"><span>Jakarta</span><span>GMT+7</span></div>
+      </div>
+
+      <!-- jendela kecil (foto bareng / video call) -->
+      <div class="win drag" style="--x:4%; --y:370px; --w:230px">
+        <div class="titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">friends.jpg</span></div>
+        <div class="vid" style="--c:#d8d8d8; aspect-ratio:4/3"></div>
+      </div>
+
+      <!-- jendela ask.txt (link ke halaman pertanyaan anonim) -->
+      <div class="win drag" style="--x:66%; --y:610px; --w:250px">
+        <div class="titlebar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">ask.txt</span></div>
+        <div class="content">
+          got a question?<br>
+          <a data-view="ask" style="text-decoration:underline">send it anonymously</a>
+        </div>
+      </div>
+
+      <!-- foto lepas (tanpa jendela). Ganti --c dengan <img src="..."> -->
+      <div class="pic drag" style="--x:18%; --y:380px; --w:21%; --r:4/3; --c:#e4e4e4"></div>
+      <div class="pic drag" style="--x:37%; --y:340px; --w:25%; --r:3/4; --c:#c4c4c4"></div>
+      <div class="pic drag" style="--x:64%; --y:250px; --w:31%; --r:4/3; --c:#d0d0d0"></div>
+
+    </div>
+  </section>
+
+  <!-- ================= DIARY: grid entri ================= -->
+  <section id="diary" class="view">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ================= ASK: pertanyaan anonim ================= -->
+  <section id="ask" class="view">
+    <div class="page">
+      <p class="big">Ask me anything.</p>
+      <p class="ask-note">You can ask anonymously or add your name. I'll answer some of the questions below.</p>
+      <form class="ask" id="askForm" action="https://api.web3forms.com/submit" method="POST">
+        <!-- LANGKAH WAJIB: ganti tulisan PASTE_YOUR_ACCESS_KEY_HERE dengan access key dari web3forms.com -->
+        <input type="hidden" name="access_key" value="PASTE_YOUR_ACCESS_KEY_HERE">
+        <input type="hidden" name="subject" value="New anonymous question">
+        <input type="hidden" name="from_name" value="Anonymous box">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <textarea name="question" required maxlength="600" placeholder="Type your question here..."></textarea>
+        <input type="text" name="asker_name" maxlength="40" placeholder="Name (optional) — empty means anonymous" autocomplete="off">
+        <button type="submit">send</button>
+        <p class="status" id="askStatus" role="status"></p>
+      </form>
+
+      <!-- arsip pertanyaan yang sudah dijawab (diisi otomatis dari daftar "answered" di bagian script) -->
+      <div class="qa" id="qa"></div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="about" class="view">
+    <div class="page">
+      <p class="big">
+        Hi, I'm [your name]. I'm a visual communication design student who
+        loves graphic design, brand identity, film and the little things in
+        everyday life. This space is where I keep my notes, references and process.
+      </p>
+      <div class="list">
+        <div><span class="k">studying</span><span>visual communication design</span></div>
+        <div><span class="k">interests</span><span>brand identity, posters, web design</span></div>
+        <div><span class="k"></span><span>film, fashion, thrifting</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ELSEWHERE: link profil & minat ================= -->
+  <section id="elsewhere" class="view">
+    <div class="page">
+      <p class="big">Find me elsewhere.</p>
+      <!-- Tiap baris = satu link. Kolom kiri: nama app. Kolom kanan: usernamemu (bisa diklik).
+           Ganti "yourusername" di DUA tempat per baris: di alamat (href) dan di teks yang tampil.
+           Mau nambah app? Salin satu baris <div>...</div>, ganti nama, link, dan username-nya. -->
+      <div class="list">
+        <div><span class="k">letterboxd</span><a href="https://letterboxd.com/yourusername" target="_blank" rel="noopener">yourusername</a></div>
+        <div><span class="k">substack</span><a href="https://yourusername.substack.com" target="_blank" rel="noopener">yourusername</a></div>
+        <div><span class="k">anilist</span><a href="https://anilist.co/user/yourusername" target="_blank" rel="noopener">yourusername</a></div>
+        <!-- GANTI href="#" di dua baris bawah dengan link profil kamu sendiri -->
+        <div><span class="k">lootd</span><a href="#" target="_blank" rel="noopener">yourusername</a></div>
+        <div><span class="k">bookd</span><a href="#" target="_blank" rel="noopener">yourusername</a></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  /* ============ 8. ISI DIARY (tambah/ubah entri di sini) ============
+     Satu entri = satu blok { ... }. Salin satu blok untuk nambah tulisan baru.
+     - img  : nama file gambar, misal "foto/sock.jpg" (upload ke folder foto).
+              Dikosongin = muncul kotak warna dari kolom color.
+     - color: kode warna kotak placeholder.                                   */
+  const entries = [
+    { title: "untitled", date: "7 December 2026", time: "11:59", img: "", color: "#dadada",
+      text: ["This is a sample first entry. Replace it with your own story.", "Separate paragraphs with a comma and quote marks, like these two lines."] },
+    { title: "untitled", date: "30 November 2026", time: "12:08", img: "", color: "#c8c8c8",
+      text: ["A collection of visual identities I'm into at the moment, and why."] },
+    { title: "untitled", date: "20 November 2026", time: "14:44", img: "", color: "#e0e0e0",
+      text: ["Short notes on the films I watched this month."] },
+    { title: "untitled", date: "12 November 2026", time: "15:34", img: "", color: "#cfcfcf",
+      text: ["My latest thrift finds and how I style them."] },
+    { title: "untitled", date: "5 November 2026", time: "16:21", img: "", color: "#d4d4d4",
+      text: ["From sketch to finished piece: notes on how I made one poster."] },
+    { title: "untitled", date: "28 October 2026", time: "08:43", img: "", color: "#e8e8e8",
+      text: ["Random notes. They can be very short."] }
+  ];
+
+  /* ============ 8b. JAWABAN KAMU (halaman "ask") ============
+     Tiap kali selesai menjawab satu pertanyaan, salin satu blok { ... } di bawah,
+     isi from (nama penanya, atau "Anonymous"), date, q (pertanyaan), a (jawaban).
+     Taruh blok terbaru PALING ATAS. Untuk jawaban beberapa paragraf, pakai
+     tanda kurung siku dan pisahkan dengan koma: a: ["paragraf 1", "paragraf 2"]. */
+  const answered = [
+    { from: "Anonymous", date: "9 December 2026",
+      q: "Sample question: what is your favourite film at the moment?",
+      a: ["Sample answer. Replace this with your real reply.", "Use more than one line to make a new paragraph."] },
+    { from: "Sam", date: "8 December 2026",
+      q: "Sample question: how did you start designing?",
+      a: "Sample answer, with a name on the question." }
+  ];
+
+  /* ============ 9. MESIN KECIL (nggak perlu diubah dulu) ============ */
+  const $ = (s) => document.querySelector(s);
+  const isMobile = () => innerWidth <= 800;
+  let z = 20;
+
+  /* jumlah entri di header */
+  $("#count").textContent = entries.length;
+  $("#header").dataset.count = entries.length;
+
+  /* grid diary */
+  const grid = $("#grid");
+  entries.forEach((e, i) => {
+    const c = document.createElement("div");
+    c.className = "card";
+    c.innerHTML = `<div class="thumb" style="--c:${e.color}">${e.img ? `<img src="${e.img}" alt="">` : ""}</div>
+                   <div class="cap">${e.title} ${e.date}, ${e.time}</div>`;
+    c.onclick = () => openEntry(i);
+    grid.appendChild(c);
+  });
+
+  /* geser jendela / foto */
+  function makeDrag(el, handle) {
+    handle = handle || el;
+    handle.addEventListener("pointerdown", (ev) => {
+      el.style.zIndex = ++z;
+      if (isMobile() || ev.target.closest(".dot.r")) return;
+      ev.preventDefault();
+      const sx = ev.clientX, sy = ev.clientY, sl = el.offsetLeft, st = el.offsetTop;
+      el.style.left = sl + "px"; el.style.top = st + "px";
+      handle.setPointerCapture(ev.pointerId);
+      const move = (m) => { el.style.left = sl + m.clientX - sx + "px"; el.style.top = st + m.clientY - sy + "px"; };
+      const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); };
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", up);
+    });
+  }
+  document.querySelectorAll("#stage .win").forEach((w) => makeDrag(w, w.querySelector(".titlebar") || w));
+  document.querySelectorAll("#stage .pic").forEach((p) => makeDrag(p));
+
+  /* buka entri sebagai jendela */
+  let opened = 0;
+  function openEntry(i) {
+    const id = "e" + i, old = document.getElementById(id);
+    if (old) { old.style.zIndex = ++z; return; }
+    const e = entries[i], w = document.createElement("div");
+    w.className = "win float"; w.id = id;
+    w.style.left = Math.max(10, (innerWidth - 380) / 2 + (opened % 5) * 26) + "px";
+    w.style.top = 100 + (opened % 5) * 26 + "px";
+    w.style.zIndex = ++z; opened++;
+    w.innerHTML = `
+      <div class="titlebar"><button class="dot r" aria-label="close"></button><span class="dot y"></span><span class="dot g"></span><span class="t">${e.title}.txt</span></div>
+      <div class="content entry">
+        <div class="m" style="--c:${e.color}">${e.img ? `<img src="${e.img}" alt="">` : ""}</div>
+        <p class="meta">${e.date}, ${e.time}</p>
+        ${e.text.map((p) => `<p>${p}</p>`).join("")}
+      </div>`;
+    w.querySelector(".dot.r").onclick = () => w.remove();
+    document.body.appendChild(w);
+    makeDrag(w, w.querySelector(".titlebar"));
+  }
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") { const f = document.querySelectorAll(".win.float"); if (f.length) f[f.length - 1].remove(); }
+  });
+
+  /* jam analog (waktu Jakarta) */
+  const ticks = $("#ticks");
+  for (let i = 0; i < 12; i++) {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", 50); l.setAttribute("x2", 50); l.setAttribute("y1", 4); l.setAttribute("y2", 9);
+    l.setAttribute("stroke", "#1a1a1a"); l.setAttribute("stroke-width", i % 3 ? 0.8 : 1.4);
+    l.setAttribute("transform", `rotate(${i * 30} 50 50)`);
+    ticks.appendChild(l);
+  }
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", hour: "numeric", minute: "numeric", second: "numeric", hour12: false });
+  function tick() {
+    const p = fmt.formatToParts(new Date()), g = (t) => +p.find((x) => x.type === t).value;
+    const h = g("hour") % 12, m = g("minute"), s = g("second");
+    $("#hh").setAttribute("transform", `rotate(${(h + m / 60) * 30} 50 50)`);
+    $("#mm").setAttribute("transform", `rotate(${(m + s / 60) * 6} 50 50)`);
+    $("#ss").setAttribute("transform", `rotate(${s * 6} 50 50)`);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* pindah halaman */
+  const views = ["home", "diary", "ask", "about", "elsewhere"];
+  function show(v) {
+    document.querySelectorAll(".view").forEach((s) => s.classList.toggle("show", s.id === v));
+    document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === v));
+    $("#nav").classList.remove("open");
+    history.replaceState(null, "", "#" + v);
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("[data-view]").forEach((a) => (a.onclick = () => show(a.dataset.view)));
+  $("#burger").onclick = () => $("#nav").classList.toggle("open");
+  const start = location.hash.replace("#", "");
+  if (views.includes(start)) show(start);
+
+  /* video di jendela process.mov */
+  const player = $("#player"), playBtn = $("#playBtn"), vid = $("#vid"), vmsg = $("#vmsg");
+  let videoBroken = false;
+  player.addEventListener("error", () => { videoBroken = true; });
+  function toggleVideo() {
+    if (videoBroken || player.networkState === 3) {
+      vmsg.textContent = "No video yet. Add video/process.mp4 to the site.";
+      return;
+    }
+    if (player.paused) {
+      player.play().catch(() => { vmsg.textContent = "This video can't be played in this browser."; });
+    } else {
+      player.pause();
+    }
+  }
+  playBtn.addEventListener("click", toggleVideo);
+  player.addEventListener("click", toggleVideo);
+  player.addEventListener("play", () => { vid.classList.add("playing"); playBtn.textContent = "PAUSE"; vmsg.textContent = ""; vid.closest(".win").style.zIndex = ++z; });
+  player.addEventListener("pause", () => { vid.classList.remove("playing"); playBtn.textContent = "PLAY"; });
+
+  /* arsip pertanyaan yang sudah dijawab */
+  const qa = $("#qa");
+  if (answered.length) {
+    const h = document.createElement("h3");
+    h.textContent = "answered (" + answered.length + ")";
+    qa.appendChild(h);
+    answered.forEach((item) => {
+      const box = document.createElement("div"); box.className = "qa-item";
+      const who = document.createElement("div"); who.className = "who";
+      who.textContent = (item.from || "Anonymous") + ", " + item.date;
+      const q = document.createElement("div"); q.className = "q"; q.textContent = item.q;
+      const a = document.createElement("div"); a.className = "a";
+      [].concat(item.a).forEach((t) => { const p = document.createElement("p"); p.textContent = t; a.appendChild(p); });
+      box.append(who, q, a);
+      qa.appendChild(box);
+    });
+  }
+
+  /* formulir pertanyaan anonim (dikirim lewat Web3Forms ke emailmu) */
+  const askForm = $("#askForm"), askStatus = $("#askStatus");
+  askForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const key = askForm.querySelector('[name="access_key"]').value;
+    if (key.startsWith("PASTE")) {
+      askStatus.textContent = "This form isn't connected yet. (Owner: add your access key in the code.)";
+      return;
+    }
+    askStatus.textContent = "Sending...";
+    const fd = new FormData(askForm);
+    fd.set("asker_name", String(fd.get("asker_name") || "").trim() || "Anonymous");
+    try {
+      const res = await fetch(askForm.action, { method: "POST", headers: { Accept: "application/json" }, body: fd });
+      const data = await res.json();
+      if (!data.success) throw new Error();
+      askForm.reset();
+      askStatus.textContent = "Sent. Thank you!";
+    } catch (e) {
+      askStatus.textContent = "Something went wrong. Please try again.";
+    }
+  });
+</script>
+</body>
+</html>
