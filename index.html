@@ -30,24 +30,44 @@
   button { font: inherit; color: inherit; }
 
   /* ============ 2. HEADER ============ */
+  /* header transparan: melayang di atas konten (tanpa latar), konten terlihat di belakangnya.
+     pointer-events: none membuat area kosong header "tembus", jadi jendela di bawahnya tetap bisa digeser. */
   header {
-    position: sticky; top: 0; z-index: 1000;
-    background: var(--bg);
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: transparent; pointer-events: none;
     height: 84px; padding: 0 40px;
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: start;
   }
-  .dash { width: 58px; height: 3px; background: var(--ink); margin-top: 44px; }
-  nav { display: flex; gap: 48px; padding-top: 18px; }
+  header a, header button { pointer-events: auto; }
+  /* logo vertikal di kiri (terbaca dari bawah ke atas), seperti referensi */
+  .brand {
+    position: absolute; left: 40px; top: 30px;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 26px; line-height: 1; letter-spacing: .04em;
+  }
+  nav { grid-column: 2; display: flex; gap: 48px; padding-top: 18px; }
   nav a { position: relative; }
   nav a:nth-child(1) { top: 0; }
   nav a:nth-child(2) { top: 14px; }
   nav a:nth-child(3) { top: 6px; }
   nav a:nth-child(4) { top: 12px; }
   nav a:hover, nav a.active { text-decoration: underline; text-underline-offset: 4px; }
-  .right { justify-self: end; padding-top: 28px; }
-  .burger, .brand-m { display: none; }
+  .right { grid-column: 3; justify-self: end; padding-top: 28px; }
+  .burger { display: none; }
 
-  main { padding: 0 40px 80px; }
+  main { padding: 84px 40px 80px; }
+
+  /* LAPISAN PENUTUP TEKS di belakang header.
+     Urutan lapisan (dari bawah): teks -> lapisan putih ini -> foto -> menu header.
+     Jadi saat halaman digulir, TEKS yang naik ke area header tersembunyi (tidak menabrak menu),
+     sedangkan FOTO tetap terlihat tembus di belakang menu. Tidak dipakai di beranda. */
+  .band {
+    position: fixed; top: 0; left: 0; right: 0; height: 100px; z-index: 1;
+    background: linear-gradient(var(--bg) 0, var(--bg) 70%, transparent 100%);
+    pointer-events: none;
+  }
+  body[data-view="home"] .band { display: none; }
+  .grid .thumb { position: relative; z-index: 2; }
   .view { display: none; }
   .view.show { display: block; }
 
@@ -160,19 +180,20 @@
   @media (max-width: 800px) {
     body { font-size: 17px; }
     header { height: 60px; padding: 0 20px; align-items: center; }
-    .dash, .right { display: none; }
-    .burger { display: grid; gap: 7px; background: none; border: 0; padding: 8px 0; width: 38px; }
-    .burger i { display: block; height: 3px; background: var(--ink); }
-    .brand-m { display: block; justify-self: center; font-size: 20px; }
-    header::after { content: "(" attr(data-count) ")"; justify-self: end; }
+    .right { display: none; }
+    .burger { display: grid; grid-column: 1; grid-row: 1; gap: 5px; background: none; border: 0; padding: 8px 0; width: 34px; }
+    .burger i { display: block; height: 2px; background: var(--ink); }
+    .brand { position: static; grid-column: 2; grid-row: 1; writing-mode: horizontal-tb; transform: none; justify-self: center; font-size: 20px; letter-spacing: .02em; }
+    header::after { content: "(" attr(data-count) ")"; grid-column: 3; grid-row: 1; justify-self: end; }
     nav {
-      display: none; position: absolute; top: 60px; left: 0; right: 0;
+      grid-column: auto; display: none; position: absolute; top: 60px; left: 0; right: 0;
       background: #fff; flex-direction: column; gap: 6px; padding: 12px 20px 20px;
       border-bottom: 1px solid #eee;
     }
     nav.open { display: flex; }
     nav a { top: 0 !important; font-size: 20px; }
-    main { padding: 0 0 60px; }
+    main { padding: 60px 0 60px; }
+    .band { height: 76px; }
     .stage { height: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 20px 0; }
     .win, .pic { position: relative; left: auto; top: auto; width: 100%; }
     .grid { grid-template-columns: repeat(2, 1fr); row-gap: 44px; }
@@ -182,12 +203,12 @@
   }
 </style>
 </head>
-<body>
+<body data-view="home">
+<div class="band" aria-hidden="true"></div>
 
 <header id="header">
-  <a class="dash" data-view="home" aria-label="home"></a>
-  <button class="burger" id="burger" aria-label="menu"><i></i><i></i></button>
-  <a class="brand-m" data-view="home">bila</a>
+  <a class="brand" data-view="home" aria-label="home">bila</a>
+  <button class="burger" id="burger" aria-label="menu"><i></i><i></i><i></i></button>
   <nav id="nav">
     <a data-view="diary">diary</a>
     <a data-view="ask">ask</a>
@@ -452,6 +473,7 @@
     document.querySelectorAll(".view").forEach((s) => s.classList.toggle("show", s.id === v));
     document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === v));
     $("#nav").classList.remove("open");
+    document.body.dataset.view = v;
     history.replaceState(null, "", "#" + v);
     window.scrollTo(0, 0);
   }
