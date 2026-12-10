@@ -304,6 +304,8 @@
     .list div { grid-template-columns: 110px 1fr; }
     .win.float { left: 4vw !important; top: 76px !important; width: 92vw; }
   }
+video::cue{opacity:0;background:transparent;color:transparent}
+ video::-webkit-media-text-track-container{display:none!important}
 </style>
 </head>
 <body>
@@ -349,7 +351,7 @@
         <div class="vid" id="vid" style="--c:#cfcfcf">
           <video id="player" playsinline preload="metadata" poster="video/cover.jpg" src="video/process.mp4">
             <!-- SUBTITLE: file .vtt di folder "video". Bahasa lain? Salin baris track ini, ganti srclang, label, dan src. -->
-            <track kind="subtitles" srclang="en" label="English" src="video/process.vtt" default>
+            <track kind="subtitles" srclang="en" label="English" src="video/process.vtt">
           </video>
           <button class="play" id="playBtn" type="button">PLAY</button>
           <div class="subs" id="subs"></div>
@@ -545,17 +547,23 @@
       el._moved = false;
       if (isMobile() || ev.target.closest(".dot.r, .x")) return;
       ev.preventDefault();
-      const sx = ev.clientX, sy = ev.clientY, sl = el.offsetLeft, st = el.offsetTop;
-      el.style.left = sl + "px"; el.style.top = st + "px";
-      handle.setPointerCapture(ev.pointerId);
+      const sx = ev.clientX, sy = ev.clientY, sl = el.offsetLeft, st = el.offsetTop, pid = ev.pointerId;
+      let dragging = false;
+      /* pointer baru "ditangkap" setelah benar-benar bergeser, supaya klik biasa (tombol PLAY, klik video)
+         tetap sampai ke elemennya. Kalau ditangkap sejak awal, klik-nya "tersedot" ke kotak pembungkus. */
       const move = (m) => {
-        if (Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) > 3) el._moved = true;
+        if (!dragging) {
+          if (Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) <= 3) return;
+          dragging = true; el._moved = true;
+          el.style.left = sl + "px"; el.style.top = st + "px";
+          try { handle.setPointerCapture(pid); } catch (e) {}
+        }
         el.style.left = sl + m.clientX - sx + "px"; el.style.top = Math.max(0, st + m.clientY - sy) + "px";
       };
-      const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); };
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", up);
-      handle.addEventListener("pointercancel", up);
+      const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+      document.addEventListener("pointercancel", up);
     });
   }
   document.querySelectorAll("#stage .drag").forEach((w) => makeDrag(w, w.querySelector(".wbar") || w));
@@ -697,9 +705,12 @@
   /* subtitle buatan sendiri: satu kotak per baris, seperti YouTube */
   const subs = $("#subs"), track = player.textTracks[0];
   if (track) {
-    const hide = () => { track.mode = "hidden"; };
+    /* Safari sering mengubah mode track jadi "showing" lagi (mis. saat play), makanya dipaksa hidden berulang kali */
+    const hide = () => { if (track.mode !== "hidden") track.mode = "hidden"; };
     hide();
-    player.addEventListener("loadedmetadata", hide);
+    ["loadedmetadata", "loadeddata", "play", "playing", "seeked", "webkitbeginfullscreen", "webkitendfullscreen"].forEach((e) => player.addEventListener(e, hide));
+    player.textTracks.addEventListener("change", hide);
+    setInterval(hide, 500);
     track.addEventListener("cuechange", () => {
       subs.textContent = "";
       [...track.activeCues].forEach((c) => {
