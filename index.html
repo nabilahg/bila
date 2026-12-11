@@ -369,7 +369,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
           <line id="ss" x1="50" y1="57" x2="50" y2="13" stroke="#1a1a1a" stroke-width=".5"/>
           <circle cx="50" cy="50" r="1.8" fill="#fff" stroke="#1a1a1a" stroke-width=".8"/>
         </svg>
-        <div class="lbl"><span>Surakarta</span><span id="temp">--°C</span></div>
+        <div class="lbl"><span>Jakarta</span><span id="temp">--°C</span></div>
       </div>
 
       <!-- jendela Photo Booth (foto bareng) -->
@@ -377,7 +377,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
         <div class="wbar">
           <div class="titlebar"><span class="lights"><button class="dot r" type="button" aria-label="close"></button><span class="dot y"></span><span class="dot g"></span></span><span class="ttl">Photo Booth</span></div>
         </div>
-        <div class="vid" style="--c:#d8d8d8; aspect-ratio:4/3"><img src="foto/booth.jpg" alt="Photo Booth"></div>
+        <div class="vid" style="--c:#d8d8d8; aspect-ratio:4/3"></div>
         <div class="pbbar"><span class="shutter"></span></div>
       </div>
 
@@ -549,6 +549,9 @@ video::cue{opacity:0;background:transparent;color:transparent}
       ev.preventDefault();
       const sx = ev.clientX, sy = ev.clientY, sl = el.offsetLeft, st = el.offsetTop, pid = ev.pointerId;
       let dragging = false;
+      /* iframe (video YouTube) menelan pointermove saat kursor lewat di atasnya, jadi dimatikan sementara selama menggeser */
+      const frames = [...document.querySelectorAll("iframe")];
+      frames.forEach((f) => { f.style.pointerEvents = "none"; });
       /* pointer baru "ditangkap" setelah benar-benar bergeser, supaya klik biasa (tombol PLAY, klik video)
          tetap sampai ke elemennya. Kalau ditangkap sejak awal, klik-nya "tersedot" ke kotak pembungkus. */
       const move = (m) => {
@@ -560,7 +563,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
         }
         el.style.left = sl + m.clientX - sx + "px"; el.style.top = Math.max(0, st + m.clientY - sy) + "px";
       };
-      const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
+      const up = () => { frames.forEach((f) => { f.style.pointerEvents = ""; }); document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
       document.addEventListener("pointermove", move);
       document.addEventListener("pointerup", up);
       document.addEventListener("pointercancel", up);
@@ -624,7 +627,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
 
   /* suhu Jakarta di jam (Open-Meteo, tanpa API key). Gagal/offline: tampil "--°C" */
   function loadTemp() {
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=-7.57&longitude=110.82&current=temperature_2m")
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=-6.2&longitude=106.85&current=temperature_2m")
       .then((r) => r.json())
       .then((d) => { $("#temp").textContent = Math.round(d.current.temperature_2m) + "°C"; })
       .catch(() => {});
@@ -719,6 +722,73 @@ video::cue{opacity:0;background:transparent;color:transparent}
         line.appendChild(s); subs.appendChild(line);
       });
     });
+  }
+  /* VIDEO YOUTUBE (opsional), tetap pakai tombol PLAY/PAUSE dan subtitle buatan kita.
+     Isi kode video di bawah (bagian setelah "v=" atau setelah "youtu.be/").
+     Contoh: link https://youtu.be/AbC123xyz  ->  const YT_ID = "AbC123xyz";
+     Kosongkan ("") untuk memakai video mp4 di folder "video" seperti biasa.
+     YT_SUBS = file subtitle .vtt di folder video (kosongkan "" kalau tidak mau subtitle). */
+  const YT_ID = "B4-VWGALGrw";
+  const YT_SUBS = "";
+  if (YT_ID) {
+    const box = $("#vid"), oldBtn = $("#playBtn"), subsBox = $("#subs");
+    box.querySelector("video").remove();                      /* buang <video> mp4 */
+    const btn = oldBtn.cloneNode(true); oldBtn.replaceWith(btn); /* buang listener lama */
+    box.style.background = "#000";
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(YT_ID) +
+      "?enablejsapi=1&controls=0&disablekb=1&fs=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&origin=" + encodeURIComponent(location.origin);
+    f.title = "video";
+    f.allow = "autoplay; encrypted-media; picture-in-picture";
+    f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;display:block";
+    /* lapisan transparan di atas video: menangkap klik (play/pause) dan geseran */
+    const cover = document.createElement("div");
+    cover.style.cssText = "position:absolute;inset:0;cursor:pointer";
+    box.insertBefore(cover, box.firstChild); box.insertBefore(f, cover);
+    const cmd = (func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) {} };
+    let ytPlaying = false;
+    const setPlaying = (on) => {
+      ytPlaying = on; box.classList.toggle("playing", on);
+      btn.textContent = on ? "PAUSE" : "PLAY";
+      if (on) { vmsg.textContent = ""; box.parentElement.style.zIndex = ++z; }
+    };
+    const toggleYT = () => { if (ytPlaying) cmd("pauseVideo"); else cmd("playVideo"); };
+    btn.addEventListener("click", toggleYT);
+    cover.addEventListener("click", toggleYT);
+    /* subtitle: baca file .vtt sendiri, ikuti waktu video */
+    let cues = [];
+    const secs = (t) => { const p = t.trim().replace(",", ".").split(":").map(parseFloat); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
+    if (YT_SUBS) {
+      fetch(YT_SUBS).then((r) => (r.ok ? r.text() : "")).then((txt) => {
+        txt.replace(/\r/g, "").split(/\n\s*\n/).forEach((blk) => {
+          const lines = blk.split("\n"), k = lines.findIndex((l) => l.includes("-->"));
+          if (k < 0) return;
+          const [a, b] = lines[k].split("-->");
+          cues.push({ s: secs(a), e: secs(b.trim().split(/\s+/)[0]), t: lines.slice(k + 1).join("\n").replace(/<[^>]+>/g, "") });
+        });
+      }).catch(() => {});
+    }
+    let shown = "";
+    const showSubs = (t) => {
+      const now = cues.filter((c) => t >= c.s && t < c.e).map((c) => c.t).join("\n@@\n");
+      if (now === shown) return; shown = now;
+      subsBox.textContent = "";
+      if (!now) return;
+      now.split("\n@@\n").forEach((txt) => { const line = document.createElement("div"), sp = document.createElement("span"); sp.textContent = txt; line.appendChild(sp); subsBox.appendChild(line); });
+    };
+    /* dengarkan kabar dari player YouTube (status dan waktu) */
+    window.addEventListener("message", (ev) => {
+      if (ev.source !== f.contentWindow) return;
+      let d = ev.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } }
+      if (!d) return;
+      if (d.event === "onStateChange") { setPlaying(d.info === 1 || d.info === 3); if (d.info === 0) showSubs(-1); }
+      if (d.event === "infoDelivery" && d.info) {
+        if (typeof d.info.playerState === "number") setPlaying(d.info.playerState === 1 || d.info.playerState === 3);
+        if (typeof d.info.currentTime === "number") showSubs(d.info.currentTime);
+      }
+    });
+    const listen = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {} };
+    f.addEventListener("load", () => { listen(); setTimeout(listen, 800); });
   }
   /* arsip pertanyaan yang sudah dijawab */
   const qa = $("#qa");
