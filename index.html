@@ -256,7 +256,10 @@
   @media (max-width: 800px) {
     body { font-size: 17px; }
     header { height: 60px; padding: 0 20px; align-items: center; }
-    .right { display: none; }
+    /* "(6)" di kanan atas = link asli ke diary (bukan teks hiasan), teks "archive" disembunyikan di HP */
+    .right { grid-column: 3; grid-row: 1; justify-self: end; padding: 0; position: relative; z-index: 2; }
+    .right .lbl { display: none; }
+    .right a { display: block; padding: 12px 0 12px 16px; }
 
     /* hamburger -> X saat menu terbuka */
     .burger { display: grid; grid-column: 1; grid-row: 1; gap: 5px; background: none; border: 0; padding: 8px 0; width: 34px; justify-self: start; cursor: pointer; }
@@ -266,7 +269,6 @@
     header.menu-open .burger i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
     .brand { position: static; grid-column: 2; grid-row: 1; writing-mode: horizontal-tb; transform: none; justify-self: center; font-size: 20px; letter-spacing: .02em; }
-    header::after { content: "(" attr(data-count) ")"; grid-column: 3; grid-row: 1; justify-self: end; }
 
     /* menu layar penuh: link di atas, kolom search murni di bawah */
     nav {
@@ -323,7 +325,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
       <input id="sInput" type="text" placeholder="SEARCH" aria-label="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     </form>
   </nav>
-  <div class="right"><a href="#diary" data-view="diary">archive (<span id="count"></span>)</a></div>
+  <div class="right"><a href="#diary" data-view="diary"><span class="lbl">archive </span>(<span id="count"></span>)</a></div>
 </header>
 
 <main>
