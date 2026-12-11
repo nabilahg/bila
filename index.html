@@ -359,7 +359,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
         </div>
       </div>
 
-      <!-- jam analog (waktu Jakarta). Tombol x menutup jam; muncul lagi saat halaman di-refresh -->
+      <!-- jam analog (waktu Surakarta, WIB). Tombol x menutup jam; muncul lagi saat halaman di-refresh -->
       <div class="clockcard drag" id="clockWin" style="--x:72%; --y:0px; --w:150px; --z:6">
         <button class="x" id="clockClose" type="button" aria-label="close clock">&times;</button>
         <svg viewBox="0 0 100 100" id="clock" role="img" aria-label="analog clock">
@@ -369,7 +369,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
           <line id="ss" x1="50" y1="57" x2="50" y2="13" stroke="#1a1a1a" stroke-width=".5"/>
           <circle cx="50" cy="50" r="1.8" fill="#fff" stroke="#1a1a1a" stroke-width=".8"/>
         </svg>
-        <div class="lbl"><span>Jakarta</span><span id="temp">--°C</span></div>
+        <div class="lbl"><span>Surakarta</span><span id="temp">--°C</span></div>
       </div>
 
       <!-- jendela Photo Booth (foto bareng) -->
@@ -606,7 +606,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
     const f = document.querySelectorAll(".win.float"); if (f.length) f[f.length - 1].remove();
   });
 
-  /* jam analog (waktu Jakarta) */
+  /* jam analog (waktu Surakarta, WIB) */
   const ticks = $("#ticks");
   for (let i = 0; i < 12; i++) {
     const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -625,9 +625,9 @@ video::cue{opacity:0;background:transparent;color:transparent}
   }
   tick(); setInterval(tick, 1000);
 
-  /* suhu Jakarta di jam (Open-Meteo, tanpa API key). Gagal/offline: tampil "--°C" */
+  /* suhu Surakarta di jam (Open-Meteo, tanpa API key). Gagal/offline: tampil "--°C" */
   function loadTemp() {
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=-6.2&longitude=106.85&current=temperature_2m")
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=-7.57&longitude=110.82&current=temperature_2m")
       .then((r) => r.json())
       .then((d) => { $("#temp").textContent = Math.round(d.current.temperature_2m) + "°C"; })
       .catch(() => {});
