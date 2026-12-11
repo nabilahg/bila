@@ -382,9 +382,9 @@ video::cue{opacity:0;background:transparent;color:transparent}
       </div>
 
       <!-- foto lepas (tanpa jendela). Ganti --c dengan <img src="..."> -->
-      <div class="pic drag" style="--x:15%; --y:300px; --w:28%; --r:4/3; --c:#e4e4e4; --z:1"><img src="foto/foto1.jpg" alt=""></div>
-<div class="pic drag" style="--x:34%; --y:330px; --w:25%; --r:3/4; --c:#c4c4c4; --z:4"><img src="foto/foto2.jpg" alt=""></div>
-<div class="pic drag" style="--x:60%; --y:280px; --w:33%; --r:4/3; --c:#d0d0d0; --z:2"><img src="foto/foto3.jpg" alt=""></div>
+      <div class="pic drag" style="--x:15%; --y:300px; --w:28%; --r:4/3; --c:#e4e4e4; --z:1"></div>
+      <div class="pic drag" style="--x:34%; --y:330px; --w:25%; --r:3/4; --c:#c4c4c4; --z:4"></div>
+      <div class="pic drag" style="--x:60%; --y:280px; --w:33%; --r:4/3; --c:#d0d0d0; --z:2"></div>
 
       <!-- jendela ask.txt (link ke halaman pertanyaan anonim) -->
       <div class="win drag" style="--x:64%; --y:660px; --w:335px; --z:2">
@@ -549,9 +549,6 @@ video::cue{opacity:0;background:transparent;color:transparent}
       ev.preventDefault();
       const sx = ev.clientX, sy = ev.clientY, sl = el.offsetLeft, st = el.offsetTop, pid = ev.pointerId;
       let dragging = false;
-      /* iframe (video YouTube) menelan pointermove saat kursor lewat di atasnya, jadi dimatikan sementara selama menggeser */
-      const frames = [...document.querySelectorAll("iframe")];
-      frames.forEach((f) => { f.style.pointerEvents = "none"; });
       /* pointer baru "ditangkap" setelah benar-benar bergeser, supaya klik biasa (tombol PLAY, klik video)
          tetap sampai ke elemennya. Kalau ditangkap sejak awal, klik-nya "tersedot" ke kotak pembungkus. */
       const move = (m) => {
@@ -563,7 +560,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
         }
         el.style.left = sl + m.clientX - sx + "px"; el.style.top = Math.max(0, st + m.clientY - sy) + "px";
       };
-      const up = () => { frames.forEach((f) => { f.style.pointerEvents = ""; }); document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
+      const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); };
       document.addEventListener("pointermove", move);
       document.addEventListener("pointerup", up);
       document.addEventListener("pointercancel", up);
@@ -722,73 +719,6 @@ video::cue{opacity:0;background:transparent;color:transparent}
         line.appendChild(s); subs.appendChild(line);
       });
     });
-  }
-  /* VIDEO YOUTUBE (opsional), tetap pakai tombol PLAY/PAUSE dan subtitle buatan kita.
-     Isi kode video di bawah (bagian setelah "v=" atau setelah "youtu.be/").
-     Contoh: link https://youtu.be/AbC123xyz  ->  const YT_ID = "AbC123xyz";
-     Kosongkan ("") untuk memakai video mp4 di folder "video" seperti biasa.
-     YT_SUBS = file subtitle .vtt di folder video (kosongkan "" kalau tidak mau subtitle). */
-  const YT_ID = "B4-VWGALGrw";
-  const YT_SUBS = "";
-  if (YT_ID) {
-    const box = $("#vid"), oldBtn = $("#playBtn"), subsBox = $("#subs");
-    box.querySelector("video").remove();                      /* buang <video> mp4 */
-    const btn = oldBtn.cloneNode(true); oldBtn.replaceWith(btn); /* buang listener lama */
-    box.style.background = "#000";
-    const f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(YT_ID) +
-      "?enablejsapi=1&controls=0&disablekb=1&fs=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&origin=" + encodeURIComponent(location.origin);
-    f.title = "video";
-    f.allow = "autoplay; encrypted-media; picture-in-picture";
-    f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0;display:block";
-    /* lapisan transparan di atas video: menangkap klik (play/pause) dan geseran */
-    const cover = document.createElement("div");
-    cover.style.cssText = "position:absolute;inset:0;cursor:pointer";
-    box.insertBefore(cover, box.firstChild); box.insertBefore(f, cover);
-    const cmd = (func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) {} };
-    let ytPlaying = false;
-    const setPlaying = (on) => {
-      ytPlaying = on; box.classList.toggle("playing", on);
-      btn.textContent = on ? "PAUSE" : "PLAY";
-      if (on) { vmsg.textContent = ""; box.parentElement.style.zIndex = ++z; }
-    };
-    const toggleYT = () => { if (ytPlaying) cmd("pauseVideo"); else cmd("playVideo"); };
-    btn.addEventListener("click", toggleYT);
-    cover.addEventListener("click", toggleYT);
-    /* subtitle: baca file .vtt sendiri, ikuti waktu video */
-    let cues = [];
-    const secs = (t) => { const p = t.trim().replace(",", ".").split(":").map(parseFloat); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
-    if (YT_SUBS) {
-      fetch(YT_SUBS).then((r) => (r.ok ? r.text() : "")).then((txt) => {
-        txt.replace(/\r/g, "").split(/\n\s*\n/).forEach((blk) => {
-          const lines = blk.split("\n"), k = lines.findIndex((l) => l.includes("-->"));
-          if (k < 0) return;
-          const [a, b] = lines[k].split("-->");
-          cues.push({ s: secs(a), e: secs(b.trim().split(/\s+/)[0]), t: lines.slice(k + 1).join("\n").replace(/<[^>]+>/g, "") });
-        });
-      }).catch(() => {});
-    }
-    let shown = "";
-    const showSubs = (t) => {
-      const now = cues.filter((c) => t >= c.s && t < c.e).map((c) => c.t).join("\n@@\n");
-      if (now === shown) return; shown = now;
-      subsBox.textContent = "";
-      if (!now) return;
-      now.split("\n@@\n").forEach((txt) => { const line = document.createElement("div"), sp = document.createElement("span"); sp.textContent = txt; line.appendChild(sp); subsBox.appendChild(line); });
-    };
-    /* dengarkan kabar dari player YouTube (status dan waktu) */
-    window.addEventListener("message", (ev) => {
-      if (ev.source !== f.contentWindow) return;
-      let d = ev.data; if (typeof d === "string") { try { d = JSON.parse(d); } catch (e) { return; } }
-      if (!d) return;
-      if (d.event === "onStateChange") { setPlaying(d.info === 1 || d.info === 3); if (d.info === 0) showSubs(-1); }
-      if (d.event === "infoDelivery" && d.info) {
-        if (typeof d.info.playerState === "number") setPlaying(d.info.playerState === 1 || d.info.playerState === 3);
-        if (typeof d.info.currentTime === "number") showSubs(d.info.currentTime);
-      }
-    });
-    const listen = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {} };
-    f.addEventListener("load", () => { listen(); setTimeout(listen, 800); });
   }
   /* arsip pertanyaan yang sudah dijawab */
   const qa = $("#qa");
