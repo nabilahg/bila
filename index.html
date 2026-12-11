@@ -94,7 +94,7 @@
   .view.show { display: block; }
 
   /* ============ 3. BERANDA: COLLAGE ============ */
-  .stage { position: relative; height: 840px; }
+  .stage { position: relative; height: 720px; }
 
   /* semua elemen collage: posisi dari --x --y --w, urutan tumpukan dari --z */
   .win, .pic, .vidbox, .clockcard {
@@ -365,7 +365,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
     <div class="stage" id="stage">
 
       <!-- jendela catatan (bar atasnya diisi otomatis oleh script) -->
-      <div class="win drag" style="--x:3%; --y:10px; --w:335px; --z:2">
+      <div class="win drag" style="--x:0%; --y:40px; --w:335px; --z:2">
         <div class="wbar" data-title="hello.txt"></div>
         <div class="content">
           hi, i'm bila.<br>
@@ -378,7 +378,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
 
       <!-- video: TANPA jendela. Taruh file mp4 di folder "video". Nama beda? Ganti src di bawah.
            Mau gambar sampul? Tambahkan: poster="video/cover.jpg" -->
-      <div class="vidbox drag" style="--x:32%; --y:40px; --w:39%; --z:3">
+      <div class="vidbox drag" style="--x:30.5%; --y:-12px; --w:39%; --z:4">
         <div class="vid" id="vid" style="--c:#cfcfcf">
           <video id="player" playsinline preload="metadata" poster="video/cover.jpg" src="video/process.mp4">
             <!-- SUBTITLE: file .vtt di folder "video". Bahasa lain? Salin baris track ini, ganti srclang, label, dan src. -->
@@ -391,7 +391,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
       </div>
 
       <!-- jam analog (waktu Surakarta, WIB). Tombol x menutup jam; muncul lagi saat halaman di-refresh -->
-      <div class="clockcard drag" id="clockWin" style="--x:72%; --y:0px; --w:150px; --z:6">
+      <div class="clockcard drag" id="clockWin" style="--x:79%; --y:35px; --w:150px; --z:8">
         <button class="x" id="clockClose" type="button" aria-label="close clock">&times;</button>
         <svg viewBox="0 0 100 100" id="clock" role="img" aria-label="analog clock">
           <g id="ticks"></g>
@@ -404,7 +404,7 @@ video::cue{opacity:0;background:transparent;color:transparent}
       </div>
 
       <!-- jendela Photo Booth (foto bareng) -->
-      <div class="win booth drag" style="--x:2%; --y:450px; --w:330px; --z:2">
+      <div class="win booth drag" style="--x:-3.5%; --y:333px; --w:330px; --z:6">
         <div class="wbar">
           <div class="titlebar"><span class="lights"><button class="dot r" type="button" aria-label="close"></button><span class="dot y"></span><span class="dot g"></span></span><span class="ttl">Photo Booth</span></div>
         </div>
@@ -413,12 +413,12 @@ video::cue{opacity:0;background:transparent;color:transparent}
       </div>
 
       <!-- foto lepas (tanpa jendela). Ganti --c dengan <img src="..."> -->
-      <div class="pic drag" style="--x:15%; --y:300px; --w:28%; --r:4/3; --c:#e4e4e4; --z:1"><img src="foto/foto1.jpg" alt=""></div>
-      <div class="pic drag" style="--x:34%; --y:330px; --w:25%; --r:3/4; --c:#c4c4c4; --z:4"><img src="foto/foto2.jpg" alt=""></div>
-      <div class="pic drag" style="--x:60%; --y:280px; --w:33%; --r:4/3; --c:#d0d0d0; --z:2"><img src="foto/foto3.jpg" alt=""></div>
+      <div class="pic drag" style="--x:23.3%; --y:234px; --w:28%; --r:4/3; --c:#e4e4e4; --z:3"><img src="foto/foto1.jpg" alt=""></div>
+      <div class="pic drag" style="--x:43%; --y:274px; --w:25%; --r:3/4; --c:#c4c4c4; --z:1"><img src="foto/foto2.jpg" alt=""></div>
+      <div class="pic drag" style="--x:69%; --y:188px; --w:33%; --r:4/3; --c:#d0d0d0; --z:3"><img src="foto/foto3.jpg" alt=""></div>
 
       <!-- jendela ask.txt (link ke halaman pertanyaan anonim) -->
-      <div class="win drag" style="--x:64%; --y:660px; --w:335px; --z:2">
+      <div class="win drag" style="--x:58.3%; --y:455px; --w:335px; --z:7">
         <div class="wbar" data-title="ask.txt"></div>
         <div class="content">
           got a question?<br>
