@@ -15,14 +15,27 @@ a{color:#000;font:17px "Times New Roman",serif}
 .a{margin-top:6px}
 .a.none{color:#777;font-style:italic}
 .adm{margin-top:8px}
+
+/* gaya disamakan dengan CSS profil */
+body{background:#fff!important}
+body,body *{font-family:Arial,Helvetica,sans-serif!important}
+a,.nm,h1{font-family:"Times New Roman",Times,serif!important}
+p,h1,h2,h3,h4,h5,b{color:#000066!important}
+a,.nm{color:#000!important;font-size:17px!important;font-weight:normal!important;text-decoration:underline!important}
+h1{color:#000!important;font-weight:bold!important;font-size:26px;margin:16px 0}
+h2{font-size:20px!important;font-weight:bold;text-align:center;margin:28px 0 10px}
+button,input[type=text],input[type=search]{background:#fff!important;color:#000!important;border:1px solid #999!important;border-radius:0!important;-webkit-appearance:none;appearance:none}
+button{padding:4px 12px;font-size:16px;text-decoration:none}
+button:disabled{color:#777!important}
 </style>
 <p><a href="https://spacehey.com/bila">← back</a></p>
-<h2 id="ask">Ask bila</h2>
+<h1 id="ask">Ask bila</h1>
 <p class="center">ask me anything, with or without your name. your question shows up once i’ve answered it.</p>
 <input id="name" maxlength="30" placeholder="your name (optional)">
 <textarea id="q" maxlength="300" rows="4" placeholder="ask me anything..."></textarea>
 <div class="center"><button id="send">send question</button><p id="msg"></p></div>
 <h2 id="answers">bila’s Answers</h2>
+<input id="search" type="search" placeholder="search answers...">
 <div id="list"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -38,10 +51,16 @@ function el(tag,text){const e=document.createElement(tag);e.textContent=text;ret
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fmt(t){const d=new Date(t);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}
 function div(cls,text){const e=el('div',text||'');e.className=cls;return e}
+let all=[];
 async function load(){
-  try{
-    const items=await call('GET');
-    $('list').textContent=items.length?'':'no answers yet.';
+  try{all=await call('GET');render()}catch(e){$('list').textContent='gagal memuat.'}
+}
+function render(){
+  {
+    $('list').textContent='';
+    const k=$('search').value.trim().toLowerCase();
+    const items=all.filter(i=>!k||((i.name||'anonymous')+' '+i.q+' '+(i.a||'')).toLowerCase().includes(k));
+    $('list').textContent=items.length?'':(all.length?'nothing found.':'no answers yet.');
     for(const i of items){
       const d=div('item');
       const who=i.name?el('span',i.name):el('b','anonymous');
@@ -57,7 +76,7 @@ async function load(){
       }
       $('list').append(d);
     }
-  }catch(e){$('list').textContent='gagal memuat.'}
+  }
 }
 $('send').onclick=async()=>{
   if(!$('q').value.trim())return;
@@ -66,5 +85,6 @@ $('send').onclick=async()=>{
   catch(e){$('msg').textContent='gagal kirim, coba lagi.'}
   $('send').disabled=false;
 };
+$('search').oninput=render;
 load();
 </script>
