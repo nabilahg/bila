@@ -30,7 +30,7 @@ button:disabled{color:#777!important}
 </style>
 <p><a href="https://spacehey.com/bila">← back</a></p>
 <h1 id="ask">Ask bila</h1>
-<p class="center">ask me anything, with or without your name. your question shows up once i’ve answered it.</p>
+<p class="center">ask me anything, with or without your name. if you leave the name empty, you’ll show up as anonymous. your question shows up once i’ve answered it.</p>
 <input id="name" maxlength="30" placeholder="your name (optional)">
 <textarea id="q" maxlength="300" rows="4" placeholder="ask me anything..."></textarea>
 <div class="center"><button id="send">send question</button><p id="msg"></p></div>
@@ -53,36 +53,47 @@ function fmt(t){const d=new Date(t);return d.getDate()+' '+MON[d.getMonth()]+' '
 function div(cls,text){const e=el('div',text||'');e.className=cls;return e}
 let all=[];
 async function load(){
-  try{all=await call('GET');render()}catch(e){$('list').textContent='gagal memuat.'}
+  try{all=await call('GET');render()}catch(e){$('list').textContent='failed to load.'}
 }
 function render(){
-  {
-    $('list').textContent='';
-    const k=$('search').value.trim().toLowerCase();
-    const items=all.filter(i=>!k||((i.name||'anonymous')+' '+i.q+' '+(i.a||'')).toLowerCase().includes(k));
-    $('list').textContent=items.length?'':(all.length?'nothing found.':'no answers yet.');
-    for(const i of items){
-      const d=div('item');
-      const who=i.name?el('span',i.name):el('b','anonymous');
-      if(i.name)who.className='nm';
-      const head=div('t');head.append(who,' · '+fmt(i.t));
-      d.append(head,div('q t',i.q),div('a t'+(i.a?'':' none'),i.a||'(belum dijawab)'));
-      if(key){
-        const t=el('textarea',i.a||''),s=el('button','save answer'),x=el('button','delete');
-        x.style.marginLeft='16px';
-        s.onclick=async()=>{await call('PUT',{id:i.id,a:t.value});load()};
-        x.onclick=async()=>{await call('DELETE',{id:i.id});load()};
-        const adm=div('adm');adm.append(t,s,x);d.append(adm);
-      }
-      $('list').append(d);
+  $('list').textContent='';
+  const k=$('search').value.trim().toLowerCase();
+  const items=all.filter(i=>!k||((i.name||'anonymous')+' '+i.q+' '+(i.a||'')).toLowerCase().includes(k));
+  $('list').textContent=items.length?'':(all.length?'nothing found.':'no answers yet.');
+  for(const i of items){
+    const d=div('item');
+    const who=i.name?el('span',i.name):el('b','anonymous');
+    if(i.name)who.className='nm';
+    const head=div('t');head.append(who,' · '+fmt(i.t));
+    d.append(head,div('q t',i.q),div('a t'+(i.a?'':' none'),i.a||'(not answered yet)'));
+    if(key){
+      const t=el('textarea',i.a||''),s=el('button','save answer'),x=el('button','delete');
+      x.style.marginLeft='16px';
+      s.onclick=async()=>{
+        try{await call('PUT',{id:i.id,a:t.value});load()}
+        catch(e){alert('failed to save. check your admin key.')}
+      };
+      x.onclick=async()=>{
+        if(!confirm('delete this question?'))return;
+        try{await call('DELETE',{id:i.id});load()}
+        catch(e){alert('failed to delete. check your admin key.')}
+      };
+      const adm=div('adm');adm.append(t,s,x);d.append(adm);
     }
+    $('list').append(d);
   }
 }
 $('send').onclick=async()=>{
   if(!$('q').value.trim())return;
   $('send').disabled=true;
-  try{await call('POST',{name:$('name').value,q:$('q').value});$('q').value='';$('msg').textContent='sent! it shows up once i answer it.'}
-  catch(e){$('msg').textContent='gagal kirim, coba lagi.'}
+  try{
+    await call('POST',{name:$('name').value,q:$('q').value});
+    $('q').value='';
+    $('name').value='';
+    $('msg').textContent='sent! it shows up once i answer it.';
+  }catch(e){
+    $('msg').textContent='failed to send, try again.';
+  }
   $('send').disabled=false;
 };
 $('search').oninput=render;
