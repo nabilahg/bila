@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bila</title>
+<style>
+:root{color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:#fff;color:#000;font:12px/1.5 ui-monospace,"SF Mono",Menlo,monospace}
+a{color:inherit}
+nav{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;padding:14px 16px;background:#fff;z-index:2}
+nav a{text-decoration:none;margin-left:20px}
+nav a:first-child{margin:0}
+.spiral{height:100svh;position:relative;overflow:hidden}
+#ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+.card{position:absolute;width:var(--w);height:calc(var(--w)*1.25);margin:calc(var(--w)*-.625) 0 0 calc(var(--w)/-2);background-size:cover;background-position:center}
+h1{position:absolute;left:12px;bottom:8px;font-size:27vw;font-weight:400;line-height:1;letter-spacing:-.04em;pointer-events:none}
+main{padding:64px 16px 40px}
+h2{font-size:12px;margin:32px 0 8px}
+ul{list-style:none}
+.cv a{overflow-wrap:anywhere}
+.stage{position:absolute;inset:0 0 34vw;overflow:hidden;perspective:1100px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage:active{cursor:grabbing}
+.zoom{position:absolute;right:28px;bottom:10px;display:flex;gap:8px;z-index:1}
+.zoom button{width:44px;height:44px;border:1px solid #000;border-radius:50%;background:#fff;color:#000;font:18px ui-monospace,monospace}
+.dot{position:fixed;width:7px;height:7px;border-radius:50%;background:#000;z-index:3;pointer-events:none}
+@media (max-width:699px){.gallery{display:none}}
+@media (min-width:700px){
+  .stage{inset:44px 0 18vw}
+  h1{font-size:18vw}
+  main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8vw;align-items:start}
+  .cv{position:sticky;top:64px;max-height:calc(100svh - 80px);overflow:auto}
+}
+@media (min-width:700px){
+  .gallery{--w:calc((100svh - 80px) * .375);display:flex;flex-direction:column;gap:8px;min-width:0;margin-left:-16px;position:sticky;top:64px}
+  .row{display:flex;overflow-x:auto;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .row div{flex:0 0 var(--w);aspect-ratio:3/4;background-size:cover;background-position:center}
+}
+@media (min-width:700px) and (orientation:portrait){.gallery{--w:22vw}}
+@media (max-width:699px){
+  .spiral{height:min(100svh,145vw)}
+  h1{font-size:18vw;bottom:12px}
+  .stage{bottom:24vw}
+  .zoom{bottom:16px;gap:6px}
+  .zoom button{width:32px;height:32px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<i class="dot" style="left:6px;top:6px"></i><i class="dot" style="left:6px;top:50%"></i><i class="dot" style="right:6px;top:50%"></i><i class="dot" style="left:6px;bottom:12px"></i><i class="dot" style="right:6px;bottom:12px"></i>
+<nav><span><a href="#top">home</a><a href="#links">about</a></span><a href="https://askbila.pages.dev">ask me anything</a></nav>
+
+<section class="spiral" id="top" aria-label="spinning gallery">
+  <div class="stage" id="stage"><div id="ring"></div></div>
+  <h1>bila</h1>
+  <div class="zoom"><button id="out" aria-label="zoom out">−</button><button id="in" aria-label="zoom in">+</button></div>
+</section>
+
+<main id="links">
+  <div class="gallery" id="gallery"></div>
+  <article class="cv">
+    <h2>about me</h2>
+    <p>currently studying visual design. i spend most of my time drawing, learning new things and discovering whatever sparks my curiosity. i love fashion and many other things too :-)</p>
+
+    <h2>interests</h2>
+    <p>art, design, fashion, film, books, music, animanga, video games, chess, sudoku, making websites, real madrid, scuderia ferrari, jdm, skateboard, cortis &amp; lngshot</p>
+
+    <!-- add a link: copy one <li> line, change the address and the name -->
+    <h2>links</h2>
+    <ul>
+      <li><a href="https://bila-toplist.vercel.app">bila-toplist.vercel.app</a></li>
+      <li><a href="https://letterboxd.com/proyektor">letterboxd.com/proyektor</a></li>
+      <li><a href="https://lit.salon/shelf/bila">lit.salon/shelf/bila</a></li>
+      <li><a href="https://substack.com/@absurdisme">substack.com/@absurdisme</a></li>
+      <li><a href="https://anilist.co/user/rotary">anilist.co/user/rotary</a></li>
+      <li><a href="https://lootd.app/u/bila">lootd.app/u/bila</a></li>
+      <li><a href="https://bookdfootball.com/profile/bila">bookdfootball.com/profile/bila</a></li>
+      <li><a href="https://spacehey.com/bila">spacehey.com/bila</a></li>
+      <li><a href="https://ju-n-ks.tumblr.com">ju-n-ks.tumblr.com</a></li>
+    </ul>
+  </article>
+</main>
+
+<script>
+// add your photo file names, e.g. ['1.jpg','2.jpg','3.jpg']
+const FOTO = ['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg','6.jpg','7.jpg','8.jpg','9.jpg','10.jpg','11.jpg','12.jpg'];
+
+const tone = ['#d9d9d6','#c9b4ac','#222','#cfdcda','#8d8884','#eeece6'];
+const paint = (el, i) => {
+  el.style.backgroundColor = tone[i % tone.length];
+  if (FOTO.length) el.style.backgroundImage = `url("${FOTO[i % FOTO.length]}")`;
+};
+
+const gallery = document.getElementById('gallery');
+const rows = [0, 1].map(() => {
+  const r = gallery.appendChild(document.createElement('div'));
+  r.className = 'row';
+  return r;
+});
+for (let i = 0; i < 12; i++) paint(rows[i % 2].appendChild(document.createElement('div')), i);
+
+// each row scrolls on its own; mouse users can drag
+rows.forEach(row => row.addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse' && e.buttons === 1) row.scrollLeft -= e.movementX;
+}));
+
+const ring = document.getElementById('ring');
+const N = 84, PER_TURN = 24;
+const cards = Array.from({length: N}, (_, i) => {
+  const c = ring.appendChild(document.createElement('div'));
+  c.className = 'card';
+  paint(c, i);
+  return c;
+});
+
+let turn = 0, zoom = 1, pull = 0;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw() {
+  const h = document.getElementById('stage').clientHeight;
+  const r0 = Math.min(innerWidth * .42, h * .45, 420);
+  const w0 = Math.max(30, r0 * .17);
+  // keep the loose spacing, and show fewer photos when the screen is short
+  const step = w0 * 3.8 / 24;
+  const fit = Math.floor((h * .92 * (1100 - r0) / 1100 - w0 * 1.25) / step);
+  const n = Math.min(N, Math.max(36, fit));
+  const r = r0 * zoom, w = w0 * zoom;
+  cards.forEach((c, i) => {
+    const a = i * 360 / PER_TURN + turn + scrollY * .15;
+    c.style.display = i < n ? '' : 'none';
+    const y = (i - (n - 1) / 2) * step * zoom;
+    c.style.setProperty('--w', w + 'px');
+    c.style.transform = `translateY(${y + pull}px) rotateY(${a}deg) translateZ(${r}px)`;
+    c.style.opacity = .25 + .75 * (Math.cos(a * Math.PI / 180) + 1) / 2;
+  });
+  }
+function loop() { turn += .12; draw(); requestAnimationFrame(loop); }
+if (still) { draw(); addEventListener('scroll', draw); } else loop();
+addEventListener('resize', draw);
+
+// zoom: buttons, pinch, trackpad
+const setZoom = z => { zoom = Math.min(2.5, Math.max(.5, z)); draw(); };
+document.getElementById('in').onclick = () => setZoom(zoom * 1.25);
+document.getElementById('out').onclick = () => setZoom(zoom / 1.25);
+const stage = document.getElementById('stage');
+// drag: sideways spins, up and down moves
+const jari = new Map();
+stage.addEventListener('pointerdown', e => {
+  stage.setPointerCapture(e.pointerId);
+  jari.set(e.pointerId, [e.clientX, e.clientY]);
+});
+stage.addEventListener('pointermove', e => {
+  const p = jari.get(e.pointerId);
+  if (!p) return;
+  if (jari.size === 1) {
+    turn += (e.clientX - p[0]) * .3;
+    const max = 600 * zoom;
+    pull = Math.min(max, Math.max(-max, pull + e.clientY - p[1]));
+    draw();
+  }
+  jari.set(e.pointerId, [e.clientX, e.clientY]);
+});
+['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, e => jari.delete(e.pointerId)));
+let last = 0;
+stage.addEventListener('touchmove', e => {
+  if (e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches;
+  const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  if (last) setZoom(zoom * d / last);
+  last = d;
+}, {passive: false});
+stage.addEventListener('touchend', () => last = 0);
+stage.addEventListener('touchcancel', () => last = 0);
+stage.addEventListener('wheel', e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(zoom * Math.exp(-e.deltaY * .01));
+}, {passive: false});
+</script>
+</body>
+</html>
