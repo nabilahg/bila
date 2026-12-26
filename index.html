@@ -25,7 +25,12 @@ ul{list-style:none}
 .stage:active{cursor:grabbing}
 .zoom{position:absolute;right:28px;bottom:10px;display:flex;gap:8px;z-index:1}
 .zoom button{width:44px;height:44px;border:1px solid #000;border-radius:50%;background:#fff;color:#000;font:18px ui-monospace,monospace}
-@media (max-width:699px){.gallery{display:none}}
+@media (max-width:699px){
+  .gallery{display:flex;flex-direction:column;gap:8px;margin:0 -16px}
+  .row{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .row::-webkit-scrollbar{display:none}
+  .row div{flex:0 0 24vw;aspect-ratio:3/4;background-size:cover;background-position:center}
+}
 @media (min-width:700px){
   .stage{inset:44px 0 18vw}
   h1{font-size:18vw}
