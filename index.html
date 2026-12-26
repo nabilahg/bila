@@ -15,7 +15,7 @@ nav a{text-decoration:none;margin-left:20px}
 nav a:first-child{margin:0}
 .spiral{height:100svh;position:relative;overflow:hidden}
 #ring{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
-.card{position:absolute;width:var(--w);height:calc(var(--w)*1.25);margin:calc(var(--w)*-.625) 0 0 calc(var(--w)/-2);background-size:cover;background-position:center}
+.card{position:absolute;width:var(--w);height:calc(var(--w)*var(--a,1.25));margin:calc(var(--w)*var(--a,1.25)/-2) 0 0 calc(var(--w)/-2);background-size:cover;background-position:center}
 h1{position:absolute;left:12px;bottom:8px;font-size:27vw;font-weight:400;line-height:1;letter-spacing:-.04em;pointer-events:none}
 main{padding:64px 16px 40px}
 h2{font-size:12px;margin:32px 0 8px}
@@ -86,6 +86,11 @@ ul{list-style:none}
 <script>
 // add your photo file names, e.g. ['1.jpg','2.jpg','3.jpg']
 const FOTO = ['1.jpg','2.jpg','3.jpg','4.jpg','5.jpg','6.jpg','7.jpg','8.jpg','9.jpg','10.jpg','11.jpg','12.jpg'];
+// new random order on every visit
+for (let i = FOTO.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [FOTO[i], FOTO[j]] = [FOTO[j], FOTO[i]];
+}
 
 const tone = ['#d9d9d6','#c9b4ac','#222','#cfdcda','#8d8884','#eeece6'];
 const paint = (el, i) => {
@@ -113,6 +118,15 @@ const cards = Array.from({length: N}, (_, i) => {
   c.className = 'card';
   paint(c, i);
   return c;
+});
+
+// give each tower card the shape of its original photo
+FOTO.forEach((src, f) => {
+  const img = new Image();
+  img.onload = () => cards.forEach((c, i) => {
+    if (i % FOTO.length === f) c.style.setProperty('--a', img.naturalHeight / img.naturalWidth);
+  });
+  img.src = src;
 });
 
 let turn = 0, zoom = 1, pull = 0;
