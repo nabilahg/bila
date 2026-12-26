@@ -80,6 +80,7 @@ ul{list-style:none}
       <li><a href="https://anilist.co/user/rotary">anilist.co/user/rotary</a></li>
       <li><a href="https://lootd.app/u/bila">lootd.app/u/bila</a></li>
       <li><a href="https://bookdfootball.com/profile/bila">bookdfootball.com/profile/bila</a></li>
+      <li><a href="https://spacehey.com/bila">spacehey.com/bila</a></li>
       <li><a href="https://ju-n-ks.tumblr.com">ju-n-ks.tumblr.com</a></li>
     </ul>
   </article>
@@ -115,10 +116,23 @@ rows.forEach(row => row.addEventListener('pointermove', e => {
 
 const ring = document.getElementById('ring');
 const N = 84, PER_TURN = 24;
+// tower: random photo per card, never the same as a neighbour beside, above or below
+const total = FOTO.length || tone.length;
+const pick = [], used = Array(total).fill(0);
+for (let i = 0; i < N; i++) {
+  const near = [1, 2, 23, 24, 25, 48].map(d => pick[i - d]);
+  let ok = [...used.keys()].filter(f => !near.includes(f));
+  if (!ok.length) ok = [...used.keys()];
+  const low = Math.min(...ok.map(f => used[f]));
+  ok = ok.filter(f => used[f] <= low + 2);
+  const f = ok[Math.floor(Math.random() * ok.length)];
+  pick.push(f);
+  used[f]++;
+}
 const cards = Array.from({length: N}, (_, i) => {
   const c = ring.appendChild(document.createElement('div'));
   c.className = 'card';
-  paint(c, i);
+  paint(c, pick[i]);
   return c;
 });
 
@@ -126,7 +140,7 @@ const cards = Array.from({length: N}, (_, i) => {
 FOTO.forEach((src, f) => {
   const img = new Image();
   img.onload = () => cards.forEach((c, i) => {
-    if (i % FOTO.length === f) c.style.setProperty('--a', img.naturalHeight / img.naturalWidth);
+    if (pick[i] === f) c.style.setProperty('--a', img.naturalHeight / img.naturalWidth);
   });
   img.src = src;
 });
