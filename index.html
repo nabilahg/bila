@@ -160,13 +160,14 @@ function musik(){if(induk)return;induk=ac.createGain();induk.gain.value=0;induk.
  setInterval(()=>{if(ac.state!=='running'||!nyala)return;const n=ac.currentTime+.05,akor=AKOR[Math.floor(i/8)%4],k=i%8;
   if(!k)for(const f of akor)not1(f,n,.018,.4,2.4,[induk]);
   const t=[...akor,akor[0]*2];not1(t[POLA[k]]*2,n,k%4?.025:.04,.01,.7,[induk,gema]);i++},280)}
-function volume(){if(induk)induk.gain.setTargetAtTime(nyala?1:0,ac.currentTime,.3)}
+function volume(){suara.textContent=nyala?'sound on':'sound off';if(induk)induk.gain.setTargetAtTime(nyala?1:0,ac.currentTime,.3)}
 // browser baru ngasih izin bunyi setelah layar disentuh sekali
 function buka(){if(!nyala)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state!=='running')ac.resume().then(()=>{musik();volume()});else{musik();volume()}}
 for(const e of['pointerdown','pointerup','touchend','keydown'])addEventListener(e,buka);
-const suara=document.createElement('button');suara.textContent='sound on';suara.style.cssText='margin-left:auto;padding:0;pointer-events:auto';
+const suara=document.createElement('button');suara.textContent='tap for sound';suara.style.cssText='margin-left:auto;padding:0;pointer-events:auto';
 document.querySelector('header a').before(suara);
-suara.onclick=()=>{nyala=!nyala;suara.textContent=nyala?'sound on':'sound off';
+let baru=false;suara.onpointerdown=()=>{baru=!induk};
+suara.onclick=()=>{if(!baru&&induk)nyala=!nyala;baru=false;suara.textContent=nyala?'sound on':'sound off';
  buka();volume();lupa()};
 addEventListener('pointermove',e=>{const b=document.getElementById('ruang').getBoundingClientRect();
  if(e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom)bunyi(300+Math.random()*300)});
