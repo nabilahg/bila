@@ -32,6 +32,9 @@ a .k{text-decoration:underline;text-underline-offset:3px}
  footer{margin-top:auto;width:40%;height:min(300px,75%);grid-template-columns:auto minmax(0,1fr);gap:24px}
  p,ul{columns:1}
  li{grid-template-columns:6.5em minmax(0,1fr)}}
+.h{display:inline-block}
+a .h{text-decoration:underline;text-underline-offset:3px}
+#page{touch-action:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -122,6 +125,54 @@ for(const n of teks){const f=document.createDocumentFragment();
   const w=document.createElement('span');w.className='k';
   for(const c of kata){const h=document.createElement('span');h.className='h';h.textContent=c;h.style.animationDelay=Math.random()*1.6+'s';w.append(h)}f.append(w)}
  n.replaceWith(f)}
+// huruf ketabrak kursor, terus balik lagi (pakai per)
+let huruf=null;const lupa=()=>{huruf=null};
+function ukur(){const isi=document.getElementById('isi');isi.style.touchAction=isi.scrollHeight>isi.clientHeight?'pan-y':'none';
+ huruf=[...document.querySelectorAll('.h')].filter(el=>el.offsetParent).map(el=>{el.style.transform='';const b=el.getBoundingClientRect();return{el,cx:b.left+b.width/2,cy:b.top+b.height/2,x:0,y:0,vx:0,vy:0}})}
+const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tabrak(){if(!huruf)ukur();
+ for(const h of huruf){const dx=h.cx+h.x-mx,dy=h.cy+h.y-my,d=Math.hypot(dx,dy)||1;
+  if(d<34){if(!h.x&&!h.y)bunyi(900+Math.random()*900);const f=(34-d)/34*4;h.vx+=dx/d*f;h.vy+=dy/d*f}
+  if(!h.vx&&!h.vy&&!h.x&&!h.y)continue;
+  h.vx=(h.vx-h.x*.06)*.84;h.vy=(h.vy-h.y*.06)*.84;h.x+=h.vx;h.y+=h.vy;
+  if(Math.abs(h.x)+Math.abs(h.y)+Math.abs(h.vx)+Math.abs(h.vy)<.2)h.x=h.y=h.vx=h.vy=0;
+  h.el.style.transform=h.x||h.y?`translate(${h.x}px,${h.y}px) rotate(${h.x*1.5}deg)`:''}
+ requestAnimationFrame(tabrak)}
+// suara "klak" ubin kecil, dibuat langsung di browser
+let ac=null,nyala=true,terakhir=0,desis=null;
+function bunyi(nada){const t=performance.now();if(!nyala||!ac||ac.state!=='running'||t-terakhir<55+Math.random()*60)return;terakhir=t;
+ if(!desis){desis=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate);const d=desis.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.004))}
+ const o=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();o.buffer=desis;
+ f.type='bandpass';f.Q.value=5;f.frequency.value=(nada<700?3200:4300)*(.9+Math.random()*.2);
+ v.gain.value=nada<700?.25:.4;
+ o.connect(f).connect(v).connect(ac.destination);o.start()}
+// alunan ceria: C mayor, pad tipis + melodi kelap-kelip
+let induk=null;
+const AKOR=[[261.6,329.6,392],[349.2,440,523.3],[261.6,329.6,392],[392,493.9,587.3]];
+const POLA=[0,1,2,3,2,1,3,2];
+function not1(f,n,keras,naik,lama,tujuan){const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f;
+ v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(keras,n+naik);v.gain.exponentialRampToValueAtTime(.0001,n+lama);
+ o.connect(v);for(const t of tujuan)v.connect(t);o.start(n);o.stop(n+lama+.05)}
+function musik(){if(induk)return;induk=ac.createGain();induk.gain.value=0;induk.connect(ac.destination);
+ const gema=ac.createDelay(1),balik=ac.createGain();gema.delayTime.value=.42;balik.gain.value=.35;
+ gema.connect(balik).connect(gema);gema.connect(induk);let i=0;
+ setInterval(()=>{if(ac.state!=='running'||!nyala)return;const n=ac.currentTime+.05,akor=AKOR[Math.floor(i/8)%4],k=i%8;
+  if(!k)for(const f of akor)not1(f,n,.018,.4,2.4,[induk]);
+  const t=[...akor,akor[0]*2];not1(t[POLA[k]]*2,n,k%4?.025:.04,.01,.7,[induk,gema]);i++},280)}
+function volume(){if(induk)induk.gain.setTargetAtTime(nyala?1:0,ac.currentTime,.3)}
+// browser baru ngasih izin bunyi setelah layar disentuh sekali
+function buka(){if(!nyala)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();if(ac.state!=='running')ac.resume().then(()=>{musik();volume()});else{musik();volume()}}
+for(const e of['pointerdown','pointerup','touchend','keydown'])addEventListener(e,buka);
+const suara=document.createElement('button');suara.textContent='sound on';suara.style.cssText='margin-left:auto;padding:0;pointer-events:auto';
+document.querySelector('header a').before(suara);
+suara.onclick=()=>{nyala=!nyala;suara.textContent=nyala?'sound on':'sound off';
+ buka();volume();lupa()};
+addEventListener('pointermove',e=>{const b=document.getElementById('ruang').getBoundingClientRect();
+ if(e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom)bunyi(300+Math.random()*300)});
+if(!tenang)tabrak();
+addEventListener('resize',lupa);document.getElementById('isi').addEventListener('scroll',lupa);
+document.getElementById('tabs').addEventListener('click',lupa);
 const tabs=document.querySelectorAll('[role=tab]');
 tabs.forEach(t=>t.onclick=()=>tabs.forEach(o=>{const on=o===t;o.setAttribute('aria-selected',on);document.getElementById(o.getAttribute('aria-controls')).hidden=!on}));
 </script>
